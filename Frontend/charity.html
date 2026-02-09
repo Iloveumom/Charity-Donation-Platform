@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Charities</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+
+<header>
+  <div class="leftnav">
+    <a href="/"><h1>Charity Platform</h1></a>
+    <a href="charity-register.html" id="charityBtn" >Register Charity</a>
+    </div>
+    <div>
+
+    <div class="user-dropdown">
+        <button id="dropdownBtn">User</button>
+
+        <div class="user-dropdown-content">
+            <a href="profile.html">My Profile</a>
+            <a href="charity.html">My Charities</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <h2>My Charities</h2>
+    <ul id="charitiesList"></ul>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="js/index.js"></script>
+<script>
+const token = localStorage.getItem("token");
+if(!token) location.href="login.html";
+
+async function loadCharities(){
+    try{
+        const res = await axios.get("/api/charities/my",{
+            headers:{Authorization:token}
+        });
+
+        const list = document.getElementById("charitiesList");
+        list.innerHTML="";
+
+        if(res.data.charities.length===0){
+            list.innerHTML="<li>No charities registered</li>";
+            return;
+        }
+
+        res.data.charities.forEach(c=>{
+            const li=document.createElement("li");
+
+            let editBtn = "";
+            if(c.status === "pending" || c.status === "rejected"){
+                editBtn = `<button onclick="editCharity(${c.id})">Edit</button>`;
+            }
+
+            li.innerHTML=`
+                <div class="charity-card">
+                    <h3>${c.name}</h3>
+                    <p>Status: <b class="${c.status}">${c.status.toUpperCase()}</b></p>
+                    <button onclick="viewCharity(${c.id})">View</button>
+                    ${editBtn}
+                </div>
+            `;
+            list.appendChild(li);
+        });
+    }catch(err){
+        alert("Error loading charities");
+    }
+}
+
+function viewCharity(id){
+    location.href=`charity-view.html?id=${id}`;
+}
+function editCharity(id){
+    location.href=`charity-edit.html?id=${id}`;
+}
+
+loadCharities();
+</script>
+</body>
+</html>

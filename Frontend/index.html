@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Charity Platform</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+.container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+.search-filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.search-filters input,
+.search-filters select,
+.search-filters button {
+    padding: 8px 12px;
+    font-size: 14px;
+}
+#charityList {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+.card {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+}
+.progress-bar {
+    background: #eee;
+    border-radius: 5px;
+    overflow: hidden;
+    height: 12px;
+    margin: 8px 0;
+}
+.progress {
+    background: steelblue;
+    height: 100%;
+}
+.card button {
+    background: steelblue;
+    color: #fff;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: auto;
+}
+.card button:hover {
+    background: #4c2191;
+}
+@media(max-width: 1024px){
+    #charityList { grid-template-columns: repeat(3, 1fr); }
+}
+@media(max-width: 768px){
+    #charityList { grid-template-columns: repeat(2, 1fr); }
+}
+@media(max-width: 500px){
+    #charityList { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+<header>
+    <div class="leftnav">
+    <a href="/"><h1>Charity Platform</h1></a>
+    <a href="charity-register.html" id="charityBtn" >Register Charity</a>
+    </div>
+    <div>
+    <div>
+        <a href="login.html" id="loginBtn">Login</a>
+        <a href="register.html" id="registerBtn">Register</a>
+        <a href="charity-register.html" id="charityBtn" class="hidden">Register Charity</a>
+        <div class="user-dropdown hidden" id="userDropdown">
+            <button id="dropdownBtn">User</button>
+            <div class="user-dropdown-content">
+                <a href="profile.html" id="myProfileBtn">My Profile</a>
+                <a href="profile.html" id="myDonationsBtn">My Donations</a>
+                <a href="#" id="logoutBtn">Logout</a>
+            </div>
+           
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="search-filters">
+        <input type="text" id="searchName" placeholder="Search by name...">
+        <select id="filterCategory">
+            <option value="">All Categories</option>
+            <option value="Child Welfare">Child Welfare</option>
+            <option value="Education">Education</option>
+            <option value="Medical">Medical</option>
+            <option value="Animal Welfare">Animal Welfare</option>
+        </select>
+        <input type="text" id="filterLocation" placeholder="Location...">
+        <button id="searchBtn">Search</button>
+    </div>
+
+    <h2>All Charities</h2>
+    <div id="charityList"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script  src="js/index.js"></script>
+<script>
+async function fetchCharities(filters = {}) {
+    const params = new URLSearchParams(filters);
+    const res = await axios.get(`/api/charities?${params.toString()}`);
+    return res.data.charities;
+}
+
+function displayCharities(charities) {
+    const listDiv = document.getElementById("charityList");
+    listDiv.innerHTML = "";
+
+    if (!charities.length) {
+        listDiv.innerHTML = "<p>No charities found.</p>";
+        return;
+    }
+
+    charities.forEach(c => {
+
+        let goal = 0;
+        let raised = 0;
+
+        c.Projects.forEach(p => {
+            goal += p.goalAmount;
+            raised += p.collectedAmount;
+            console.log(p.collectedAmount,p.goalAmount);
+        });
+        console.log("raised:", raised);
+
+        const percent = goal
+            ? Math.min(100, Math.round((raised / goal) * 100))
+            : 0;
+
+        const card = document.createElement("div");
+        card.className = "card";
+//   <img src="./img/dummy-charity.jpg" style="width:100%;border-radius:8px">
+
+        card.innerHTML = `
+        
+            <span style="background:steelblue;color:#fff;font-size:12px;padding:3px 8px;">
+                ${c.category}
+            </span>
+
+            <h3>${c.name}</h3>
+
+            <div class="progress-bar">
+                <div class="progress" style="width:${percent}%"></div>
+            </div>
+
+            <p>
+                <b>₹${raised.toLocaleString()}</b>
+                raised of ₹${goal.toLocaleString()}
+            </p>
+
+            <p> ${c.location || "India"}</p>
+
+            <button onclick="location.href='donate.html?charityId=${c.id}'">
+                Donate Now
+            </button>
+        `;
+
+        listDiv.appendChild(card);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const charities = await fetchCharities();
+    displayCharities(charities);
+
+    document.getElementById("searchBtn").addEventListener("click", async () => {
+        const name = document.getElementById("searchName").value;
+        const category = document.getElementById("filterCategory").value;
+        const location = document.getElementById("filterLocation").value;
+
+        const result = await fetchCharities({ name, category, location });
+        displayCharities(result);
+    });
+});
+</script>
+
+
+</body>
+</html>

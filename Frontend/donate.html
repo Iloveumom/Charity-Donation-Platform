@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Donate</title>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+
+<style>
+.container{max-width:1200px;margin:30px auto;display:flex;gap:30px}
+.left{flex:2;background:#fff;padding:20px;border-radius:10px}
+.right{flex:1;background:#fff;padding:20px;border-radius:10px}
+
+.progress-bar{height:12px;background:#eee;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress{height:100%;background:#f05a28;width:0%}
+
+.amounts button{
+  border:1px solid #f05a28;
+  background:#fff;
+  padding:8px 12px;
+  margin:5px;
+  cursor:pointer;
+}
+
+input, select{width:100%;padding:10px;margin:8px 0}
+
+.donate-btn{
+  width:100%;
+  background:#f05a28;
+  color:#fff;
+  border:none;
+  padding:12px;
+  font-size:16px;
+  border-radius:5px;
+  cursor:pointer;
+}
+</style>
+<link rel="stylesheet" href="css/style.css ">
+</head>
+<body>
+<header>
+  <div class="leftnav">
+    <a href="/"><h1>Charity Platform</h1></a>
+    <a href="charity-register.html" id="charityBtn" >Register Charity</a>
+    </div>
+    <div>
+
+    <div class="user-dropdown">
+        <button id="dropdownBtn">User</button>
+
+        <div class="user-dropdown-content">
+            <a href="profile.html">My Profile</a>
+            <a href="charity.html">My Charities</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="left">
+    <img id="img" style="width:100%;border-radius:10px">
+    <h2 id="title"></h2>
+    <p id="desc"></p>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <h3>Donate Now</h3>
+
+    <!-- PROJECT SELECT -->
+    <select id="projectSelect" onchange="onProjectChange()">
+      <option value="">Select Project</option>
+    </select>
+
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <p id="amountText"></p>
+
+    <div class="amounts">
+      <button onclick="setAmt(1000)">₹1,000</button>
+      <button onclick="setAmt(1500)">₹1,500</button>
+      <button onclick="setAmt(3000)">₹3,000</button>
+    </div>
+
+    <input id="amount" type="number" placeholder="Custom Amount">
+
+    <!-- Guest User Box -->
+    <div id="guestBox" style="display:none">
+      <input id="name" placeholder="Your Name">
+      <input id="email" type="email" placeholder="Your Email">
+      <input id="password" type="password" placeholder="Create Password">
+    </div>
+
+    <button class="donate-btn" onclick="donate()">DONATE NOW</button>
+  </div>
+
+</div>
+<script src="js/index.js"></script>
+
+<script>
+const params = new URLSearchParams(location.search);
+const charityId = params.get("charityId");
+
+let projects = [];
+let selectedProject = null;
+
+/* -----------------------------
+   LOAD CHARITY + PROJECTS
+----------------------------- */
+async function loadData() {
+  const res = await axios.get(
+    `/api/charities/${charityId}/donate-details`
+  );
+
+  const charity = res.data;
+  projects = charity.Projects || [];
+ const select = document.getElementById("projectSelect");
+
+  projects.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.title;
+    select.appendChild(opt);
+  });
+
+  // auto select first project
+  if (projects.length) {
+    select.value = projects[0].id;
+    setProject(projects[0]);
+  }
+}
+
+/* -----------------------------
+   PROJECT CHANGE
+----------------------------- */
+function onProjectChange() {
+  const id = document.getElementById("projectSelect").value;
+  const p = projects.find(x => x.id == id);
+  if (p) setProject(p);
+}
+
+/* -----------------------------
+   SET PROJECT DATA
+----------------------------- */
+function setProject(project) {
+  selectedProject = project;
+
+  document.getElementById("img").src =
+    project.image || "https://via.placeholder.com/800x400";
+  document.getElementById("title").innerText = project.title;
+  document.getElementById("desc").innerText = project.description;
+
+  const percent = Math.min(
+    100,
+    Math.round((project.collectedAmount / project.goalAmount) * 100)
+  );
+
+  document.getElementById("progress").style.width = percent + "%";
+  document.getElementById("amountText").innerText =
+    `₹${project.collectedAmount} raised of ₹${project.goalAmount}`;
+}
+
+/* -----------------------------
+   SET AMOUNT
+----------------------------- */
+function setAmt(v) {
+  document.getElementById("amount").value = v;
+}
+
+/* -----------------------------
+   GUEST CHECK
+----------------------------- */
+if (!localStorage.getItem("token")) {
+  document.getElementById("guestBox").style.display = "block";
+}
+
+/* -----------------------------
+   DONATE
+----------------------------- */
+async function donate() {
+  if (!selectedProject) {
+    alert("Please select a project");
+    return;
+  }
+
+  const amount = parseFloat(document.getElementById("amount").value);
+  if (!amount || amount <= 0) {
+    alert("Enter valid amount");
+    return;
+  }
+
+  let token = localStorage.getItem("token");
+
+  try {
+    if (!token) {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if (!name || !email || !password) {
+        alert("Fill all details");
+        return;
+      }
+
+      await axios.post("/api/auth/register", {
+        name, email, password, role: "USER"
+      });
+
+      const loginRes = await axios.post("/api/auth/login", {
+        email, password
+      });
+
+      token = loginRes.data.token;
+      localStorage.setItem("token", token);
+    }
+
+    const donateRes = await axios.post(
+      "/api/donations/create",
+      {
+        charityId,
+        projectId: selectedProject.id || projects[0].id,
+        amount
+      },
+      { headers: { Authorization: token } }
+    );
+
+    const cashfree = Cashfree({ mode: "sandbox" });
+    cashfree.checkout({
+      paymentSessionId: donateRes.data.paymentSessionId,
+      redirectTarget: "_self"
+    });
+
+  } catch (err) {
+    console.error(err);
+    alert(err.response?.data?.message || "Something went wrong");
+  }
+}
+
+loadData();
+</script>
+
+</body>
+</html>

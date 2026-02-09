@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile - Charity Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+
+    /* Center content using flexbox */
+   
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 400px;
+    width: 90%; /* responsive */
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+
+    /* Optional: smooth entrance */
+    transform: scale(0.8);
+    transition: transform 0.2s ease;
+}
+
+.modal.show .modal-content {
+    transform: scale(1);
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.close:hover {
+    color: black;
+}
+/* Container styling */
+.donation-history {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 20px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    font-family: Arial, sans-serif;
+}
+
+/* Heading */
+.donation-history h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Table styling */
+#donationTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+#donationTable th,
+#donationTable td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+#donationTable th {
+    background-color: #f7f7f7;
+    font-weight: 600;
+    color: #555;
+}
+
+#donationTable tr:hover {
+    background-color: #f1f1f1;
+}
+
+/* Receipt link */
+#donationTable a {
+    text-decoration: none;
+    color: #1e90ff;
+    font-weight: 500;
+}
+
+#donationTable a:hover {
+    text-decoration: underline;
+}
+
+/* No donation message styling */
+.donation-history p {
+    text-align: center;
+    font-size: 16px;
+    color: #777;
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.donation-history p::before {
+    content: "💖"; /* small icon for friendly message */
+}
+    </style>
+</head>
+<body>
+
+<header>
+  <div class="leftnav">
+    <a href="/"><h1>Charity Platform</h1></a>
+    <a href="charity-register.html" id="charityBtn" >Register Charity</a>
+    </div>
+    <div>
+
+    <div class="user-dropdown">
+        <button id="dropdownBtn">User</button>
+
+        <div class="user-dropdown-content">
+            <a href="profile.html">My Profile</a>
+            <a href="charity.html">My Charities</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <h2>My Profile</h2>
+
+    <!-- PROFILE CARD -->
+    <div id="profileCard">
+        <img id="profileImageCard" src="img/dummy-profile.png">
+        <div>
+            <h3 id="profileName">User Name</h3>
+            <p>Email: <span id="profileEmail"></span></p>
+        </div>
+        <button id="editBtn">✏️ Edit</button>
+    </div>
+
+    <!-- EDIT FORM -->
+    <form id="profileForm" class="hidden" enctype="multipart/form-data">
+        <input type="text" id="name" placeholder="Name">
+        <input type="email" id="email" placeholder="Email">
+        <input type="text" id="city" placeholder="City">
+        <input type="file" id="profileImage">
+
+        <button type="submit">Save</button>
+        <button type="button" id="cancelBtn">Cancel</button>
+    </form>
+
+    <div class="donation-history" id="donationHistoryContainer">
+    <h2>My Donation History</h2>
+    <table id="donationTable">
+        <thead>
+            <tr>
+                <th>Charity</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Receipt</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="5">Loading donations...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</div>
+<!-- Thank You Modal -->
+<div id="thankYouModal" class="modal">
+    <div class="modal-content">
+        <span class="close" id="thankYouClose">&times;</span>
+        <h3>Thank you for your donation!</h3>
+        <p>Your contribution makes a difference.</p>
+        <button id="thankYouOkBtn">OK</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+/* ================= AUTH ================= */
+const token = localStorage.getItem("token");
+if (!token) location.href = "login.html";
+
+/* ================= GLOBAL ================= */
+let profile = {};
+
+/* ================= DOM ================= */
+const profileCard = document.getElementById("profileCard");
+const profileForm = document.getElementById("profileForm");
+
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const cityInput = document.getElementById("city");
+const profileFileInput = document.getElementById("profileImage");
+
+/* ================= LOAD PROFILE ================= */
+async function loadProfile() {
+    const res = await axios.get("/api/users/profile", {
+        headers: { Authorization: token }
+    });
+
+    profile = res.data.data;
+
+    document.getElementById("profileName").innerText = profile.name;
+    document.getElementById("profileEmail").innerText = profile.email;
+    document.getElementById("dropdownBtn").innerText = profile.name;
+    document.getElementById("profileImageCard").src =
+    profile.profileImage || "img/dummy-profile.png";
+}
+loadProfile();
+
+/* ================= EDIT ================= */
+document.getElementById("editBtn").addEventListener("click", () => {
+    profileForm.classList.remove("hidden");
+    profileCard.classList.add("hidden");
+
+    nameInput.value = profile.name || "";
+    emailInput.value = profile.email || "";
+    cityInput.value = profile.city || "";
+});
+
+/* ================= CANCEL ================= */
+document.getElementById("cancelBtn").addEventListener("click", () => {
+    profileForm.classList.add("hidden");
+    profileCard.classList.remove("hidden");
+});
+
+/* ================= IMAGE PREVIEW ================= */
+profileFileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        document.getElementById("profileImageCard").src =
+            URL.createObjectURL(file);
+    }
+});
+
+// ================= Thank You Modal =================
+const thankYouModal = document.getElementById("thankYouModal");
+const thankYouClose = document.getElementById("thankYouClose");
+const thankYouOkBtn = document.getElementById("thankYouOkBtn");
+
+function openThankYouModal(projectTitle, amount) {
+    
+    thankYouModal.querySelector("h3").textContent = `You donated ₹${amount} to "${projectTitle}". Thank you for your support!`;
+    thankYouModal.classList.add("show");
+    thankYouModal.style.display = "flex";
+    
+}
+
+// Close modal
+thankYouClose.onclick = () => {
+    thankYouModal.classList.remove("show");
+    thankYouModal.style.display = "none";
+};
+thankYouOkBtn.onclick = () => {
+    thankYouModal.classList.remove("show");
+    thankYouModal.style.display = "none";
+};
+
+// Close modal on clicking outside
+window.onclick = function(e) {
+    if (e.target === thankYouModal) {
+        thankYouModal.style.display = "none";
+    }
+};
+
+// ================= Check query params on page load =================
+document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+
+    const success = params.get("donationSuccess");
+    const project = params.get("project");
+    const amount = params.get("amount");
+
+    if(success === "1" && project && amount) {
+        openThankYouModal(project, amount);
+    }
+
+    // Always remove query params so modal won't reopen
+    if(params.toString().length > 0){
+        const url = new URL(window.location);
+        url.search = "";
+        window.history.replaceState({}, document.title, url);
+    }
+    fetchDonationHistory();
+});
+
+async function fetchDonationHistory() {
+    const token = localStorage.getItem("token"); // assume user token is stored
+    const tbody = document.querySelector("#donationTable tbody");
+    const table = document.getElementById("donationTable");
+
+    tbody.innerHTML = `<tr><td colspan="5">Loading donations...</td></tr>`;
+
+    try {
+        const response = await axios.get("/api/donations/my", {
+            headers: { "Authorization":token }
+        });
+        
+        const donations = response.data.donations;
+
+        if (!donations || donations.length === 0) {
+            // Hide table headers if no donations
+            table.style.display = "none";
+            tbody.innerHTML = "";
+            const container = document.getElementById("donationHistoryContainer");
+            container.innerHTML += `<p style="margin-top:15px; font-style:italic;">You haven't made any donations yet.</p>`;
+            return;
+        }
+
+        // Show table headers if donations exist
+        table.style.display = "table";
+        tbody.innerHTML = ""; // clear loading
+        console.log(donations)
+        donations.forEach(donation => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${donation.Charity.name}</td>
+                <td>₹${donation.amount}</td>
+                <td>${new Date(donation.updatedAt).toLocaleDateString()}</td>
+                <td>${donation.status}</td>
+                <td><a href="#" onclick="downloadReceipt(${donation.id})">Download</a></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+    } catch (error) {
+        console.error("Error fetching donations:", error);
+        tbody.innerHTML = `<tr><td colspan="5">Failed to load donations. Please try again later.</td></tr>`;
+    }
+}
+async function downloadReceipt(donationId) {
+    const token = localStorage.getItem("token");
+    try {
+        const response = await axios.get(`/api/donations/download/${donationId}`, {
+            headers: {
+                'Authorization': token
+            }
+        });
+
+       
+        console.log(response.data);
+        const downloadUrl = response.data.fileUrl;
+        if(downloadUrl) {
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.target = "_blank"; // open in new tab
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        } else {
+            alert("Download URL not found.");
+        }
+
+    } catch (error) {
+        console.error("Error downloading receipt:", error);
+        alert("Failed to download receipt. Please try again.");
+    }
+}
+
+</script>
+
+<script src="js/index.js"></script>
+</body>
+</html>

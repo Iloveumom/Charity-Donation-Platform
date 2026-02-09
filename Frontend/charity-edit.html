@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Charity</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="leftnav">
+    <a href="/"><h1>Charity Platform</h1></a>
+    <a href="charity.html">My Charities</a>
+  </div>
+</header>
+
+<div class="container">
+  <h2>Edit Charity</h2>
+
+  <form id="editForm">
+
+    <label>Charity Name</label>
+    <input type="text" id="name" required>
+
+    <label>Description</label>
+    <textarea id="description" required></textarea>
+
+    <hr>
+    <h3>Projects</h3>
+
+    <div id="projectsContainer"></div>
+
+    <button type="button" onclick="addProject()">+Add Project</button>
+    <br><br>
+
+    <button type="submit">Update Charity</button>
+  </form>
+
+  <p id="lockMsg" style="color:red"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+const charityId = new URLSearchParams(location.search).get("id");
+const token = localStorage.getItem("token");
+const projectsContainer = document.getElementById("projectsContainer");
+
+if (!token) location.href = "login.html";
+
+/* ================= ADD PROJECT ================= */
+function addProject(prefill = {}) {
+  const div = document.createElement("div");
+  div.className = "project-box";
+
+  div.innerHTML = `
+    <input type="hidden" class="project-id" value="${prefill._id || ""}">
+
+    <input class="project-title" placeholder="Project Title"
+      value="${prefill.title || ""}" required>
+
+    <textarea class="project-description"
+      placeholder="Description">${prefill.description || ""}</textarea>
+
+    <input type="number" class="project-goal"
+      placeholder="Goal Amount"
+      value="${prefill.goalAmount || ""}" required>
+
+    <button type="button" onclick="this.parentElement.remove()">Remove</button>
+    <hr>
+  `;
+
+  projectsContainer.appendChild(div);
+}
+
+/* ================= LOAD CHARITY ================= */
+async function loadCharity() {
+  try {
+    const res = await axios.get(`/api/charities/my/${charityId}`, {
+      headers: { Authorization: token }
+    });
+
+    const charity = res.data.charity;
+
+    if (charity.status === "APPROVED") {
+      document.getElementById("editForm").style.display = "none";
+      document.getElementById("lockMsg").innerText =
+        "Approved charity cannot be edited";
+      return;
+    }
+    const name = document.getElementById("name");
+    const description = document.getElementById("description");
+    name.value = charity.name;
+    description.value = charity.description;
+    console.log(charity);
+    projectsContainer.innerHTML = "";
+    if(charity.Projects.length === 0) addProject();
+    (charity.Projects || []).forEach(p => addProject(p));
+
+  } catch (err) {
+    alert("Unable to load charity");
+    location.href = "charity.html";
+  }
+}
+
+loadCharity();
+
+/* ================= UPDATE ================= */
+document.getElementById("editForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = document.getElementById("name");
+    const description = document.getElementById("description");
+  const boxes = document.querySelectorAll(".project-box");
+
+  if (boxes.length === 0) {
+    alert("At least one project is required");
+    return;
+  }
+
+  const projects = [];
+
+  for (const box of boxes) {
+    const title = box.querySelector(".project-title").value.trim();
+    const goal = box.querySelector(".project-goal").value;
+
+    if (!title || !goal || Number(goal) <= 0) {
+      alert("Invalid project data");
+      return;
+    }
+
+    projects.push({
+      id: box.querySelector(".project-id").value || undefined,
+      title,
+      description: box.querySelector(".project-description").value.trim(),
+      goalAmount: Number(goal)
+    });
+  }
+
+  try {
+    await axios.put(
+      `/api/charities/myitem/${charityId}`,
+      { name: name.value, description: description.value, projects },
+      { headers: { Authorization: token } }
+    );
+
+    alert("Charity updated successfully");
+    location.href = "charity.html";
+
+  } catch (err) {
+    alert(err.ressponse.data.message || "Update failed");
+    alert(err.response?.data?.message || "Update failed");
+  }
+});
+</script>
+
+</body>
+</html>

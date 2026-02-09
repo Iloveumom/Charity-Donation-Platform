@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Charity Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+      <div class="leftnav">
+    <a href="/"><h1>Charity Platform</h1></a>
+    <a href="charity-register.html" id="charityBtn" >Register Charity</a>
+    </div>
+    <div>
+    <div>
+        <a href="login.html" id="loginBtn">Login</a>
+        <a href="register.html" id="registerBtn">Register</a>
+        <a href="charity-register.html" id="charityBtn" class="hidden">Register Charity</a>
+        <div class="user-dropdown hidden" id="userDropdown">
+            <button id="dropdownBtn">User</button>
+            <div class="user-dropdown-content">
+                <a href="profile.html" id="myProfileBtn">My Profile</a>
+                <a href="profile.html" id="myDonationsBtn">My Donations</a>
+                <a href="#" id="logoutBtn">Logout</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <h2>Register</h2>
+    <form id="registerForm">
+         <div id="msg"></div>
+        <input type="text" id="regName" placeholder="Full Name" required>
+        <input type="email" id="regEmail" placeholder="Email" required>
+        <input type="password" id="regPassword" placeholder="Password" required>
+        <button type="submit">Register</button>
+       
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="js/index.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const user = await checkLogin(localStorage.getItem("token"));
+    console.log(user);
+    if(user){
+        window.location.href = "profile.html";
+    }
+   
+});
+document.getElementById("registerForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    try{
+        await registerUser(document.getElementById("regName").value,
+                           document.getElementById("regEmail").value,
+                           document.getElementById("regPassword").value);
+        alert("Registered! Login now.");
+        window.location.href="login.html";
+    }catch(err){
+        document.getElementById("msg").innerText = err.response?.data?.message || "Registration failed";
+        document.getElementById("msg").style.color="red";
+    }
+});
+</script>
+</body>
+</html>

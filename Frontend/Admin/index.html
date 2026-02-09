@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="css/admincss.css">
+</head>
+<body>
+
+<header class="admin-header">
+  <h2>Admin Dashboard</h2>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="admin-container">
+
+  <!-- DASHBOARD STATS -->
+  <section class="dashboard-cards">
+    <div class="dash-card">
+      <h4>Total Users</h4>
+      <p id="totalUsers">0</p>
+    </div>
+
+    <div class="dash-card">
+      <h4>Total Charities</h4>
+      <p id="totalCharities">0</p>
+    </div>
+
+    <div class="dash-card">
+      <h4>Successful Donations</h4>
+      <p id="totalDonations">0</p>
+    </div>
+
+    <div class="dash-card">
+      <h4>Total Amount (₹)</h4>
+      <p id="totalAmount">0</p>
+    </div>
+  </section>
+
+  <!-- TABS -->
+  <div class="admin-tabs">
+    <button class="tab-btn" onclick="showTab('users')">Users</button>
+    <button class="tab-btn active" onclick="showTab('charities')">Pending Charities</button>
+   
+  </div>
+
+  <!-- CHARITIES -->
+  <section id="charities" class="tab-section">
+    <h3>Pending Charity Registrations</h3>
+    <div id="charityList"></div>
+  </section>
+
+  <!-- USERS -->
+  <section id="users" class="tab-section hidden">
+    <h3>Registered Users</h3>
+    <div id="userList"></div>
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="js/adminjs.js"></script>
+</body>
+</html>

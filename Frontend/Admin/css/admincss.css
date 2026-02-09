@@ -1,0 +1,173 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+}
+
+/* Header */
+.admin-header {
+  background: #1f2937;
+  color: white;
+  padding: 15px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logout-btn {
+  background: #ef4444;
+  border: none;
+  padding: 8px 14px;
+  color: white;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+/* Container */
+.admin-container {
+  padding: 20px;
+}
+
+/* Tabs */
+.admin-tabs {
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 10px 16px;
+  border: none;
+  margin-right: 8px;
+  cursor: pointer;
+  background: #e5e7eb;
+  border-radius: 4px;
+}
+
+.tab-btn.active {
+  background: #2563eb;
+  color: white;
+}
+
+/* Sections */
+.tab-section.hidden {
+  display: none;
+}
+
+/* Cards */
+.admin-card {
+  background: white;
+  padding: 15px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.admin-card h4 {
+  margin: 0 0 6px;
+}
+
+.card-actions button {
+  margin-right: 8px;
+  padding: 6px 10px;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.approve-btn { background: #22c55e; color: white; }
+.reject-btn { background: #ef4444; color: white; }
+.block-btn { background: #f97316; color: white; }
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.dash-card {
+  background: white;
+  padding: 18px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.dash-card h4 {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.dash-card p {
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: bold;
+  color: #111827;
+}
+/* ================= PAGE LAYOUT ================= */
+.admin-auth {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #385197, #2563eb);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ================= LOGIN FORM ================= */
+#adminLoginForm {
+  background: #ffffff;
+  padding: 35px 30px;
+  width: 360px;
+  border-radius: 10px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* ================= HEADING ================= */
+#adminLoginForm h2 {
+  margin-bottom: 25px;
+  text-align: center;
+  color: #3e7fda;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* ================= INPUTS ================= */
+#adminLoginForm input {
+  width: 91%;
+  padding: 12px 14px;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+  outline: none;
+  transition: border 0.3s;
+}
+
+#adminLoginForm input:focus {
+  border-color: #2563eb;
+}
+
+/* ================= BUTTON ================= */
+#adminLoginForm button {
+  width: 100%;
+  padding: 12px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+#adminLoginForm button:hover {
+  background:steelblue;
+  transform: translateY(-1px);
+}
+
+/* ================= ERROR / ALERT (OPTIONAL) ================= */
+.admin-error {
+  margin-top: 10px;
+  color: #dc2626;
+  text-align: center;
+  font-size: 14px;
+}
